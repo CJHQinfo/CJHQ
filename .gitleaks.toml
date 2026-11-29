@@ -1,0 +1,11 @@
+title = "gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public client-side keys (Firebase web key, site keys). Restricted by referrer, public by design."
+regexes = [
+  '''AIzaSy[0-9A-Za-z_-]{33}''',
+  '''6L[0-9A-Za-z_-]{38}''',
+]
