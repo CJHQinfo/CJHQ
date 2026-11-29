@@ -24,6 +24,11 @@ name: Publish public-only Pages artifact
 on:
   push:
     branches: [main]
+  # Quiet daily backstop (approved 2026-11-29): refreshes previews for pages
+  # whose live window opened overnight, when no push happened. Generation is
+  # fail-soft, so a Firestore hiccup can never turn this into a failure email.
+  schedule:
+    - cron: '41 9 * * *'   # 4:41am Montreal
   workflow_dispatch:
 
 permissions:
@@ -84,11 +89,38 @@ jobs:
       - name: Verify artifact assets and exclusions
         run: |
           python3 tools/verify-pages-artifact.py "$RUNNER_TEMP/cjhq-pages"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/cjhq-pages
+      # Workaround for https://github.com/actions/deploy-pages/issues/451:
+      # deploy-pages looks the artifact up once, through an API that can lag
+      # the upload, so a same-job deploy can fail right after a successful
+      # upload. Retry only the deploy, never the upload (a second upload
+      # makes the lookup fail on duplicate names). Remove when the upstream
+      # fix (PR #455) ships.
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Wait before deploy retry 1
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 5
+      - id: deployment_retry_1
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Wait before deploy retry 2
+        if: steps.deployment_retry_1.outcome == 'failure'
+        run: sleep 20
+      - id: deployment_retry_2
+        if: steps.deployment_retry_1.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Wait before deploy retry 3
+        if: steps.deployment_retry_2.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_retry_3
+        if: steps.deployment_retry_2.outcome == 'failure'
+        uses: actions/deploy-pages@v5
       # Keeps the committed preview copies current so the fallback above never
       # goes stale. Runs after the deploy, and a lost push race must never fail
       # a publish that already shipped, so this step is deliberately non-fatal.
