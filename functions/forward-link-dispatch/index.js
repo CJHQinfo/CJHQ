@@ -1,12 +1,13 @@
 'use strict';
-/* Deploy as a 2nd-gen Cloud Function with an Eventarc Firestore trigger on
- * forward_links/{slug} (create/update/delete) and GITHUB_TOKEN set from
- * Secret Manager. Each event bumps data/forward-links-trigger.json in
- * CJHQinfo/CJHQ through the GitHub Contents API; the push path filter on the
- * "Generate per-page share previews" workflow then regenerates and publishes
- * the share cards within minutes instead of waiting for the 15-minute
- * schedule. Writes nothing to Firestore and always acks, so Eventarc never
- * redelivers in a loop; on failure the schedule remains the backstop. */
+/* Deploy as a 2nd-gen Cloud Function with Eventarc Firestore triggers on
+ * forward_links/{slug} and custom_pages/{slug} (create/update/delete) and
+ * GITHUB_TOKEN set from Secret Manager. Each event bumps
+ * data/forward-links-trigger.json in CJHQinfo/CJHQ through the GitHub
+ * Contents API; the push starts the "Publish public-only Pages artifact"
+ * workflow, which regenerates the share previews inside the deploy and
+ * publishes them within minutes. Writes nothing to Firestore and always
+ * acks, so Eventarc never redelivers in a loop; on failure the next site
+ * push still refreshes the previews. */
 const functions = require('@google-cloud/functions-framework');
 const REPO = 'CJHQinfo/CJHQ';
 const TRIGGER_PATH = 'data/forward-links-trigger.json';

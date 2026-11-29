@@ -22,8 +22,9 @@ Safety: if the index document cannot be read the script exits non-zero WITHOUT
 touching the working tree, so a Firestore outage can never wipe the generated
 files. Deletions only ever follow a successful index read.
 
-Runs on the GitHub Action in .github/workflows/notice-pages.yml (hourly plus
-manual dispatch); can also be run locally with `pip install pillow`.
+Runs inside the publish workflow (.github/workflows/deploy-pages.yml) on
+every push, so previews always ship with the deploy that carries them; can
+also be run locally with `pip install pillow`.
 
     python3 tools/generate-notice-pages.py
 """
