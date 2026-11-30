@@ -320,6 +320,8 @@
   .page{display:none;}
   /* Deep link (e.g. /travel-guide): keep the homepage hidden until routing settles so it never flashes. */
   html.route-pending #page-home{display:none !important;}
+  /* French routes: keep the page height reserved while the router picks the page, so the footer does not jump when it appears. */
+  html.lang-fr.route-pending #mainContent{min-height:100vh;}
   .route-loading{padding:40px 0; color:var(--muted); font-size:1rem;}
   .page.active{display:block;}
 
