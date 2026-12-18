@@ -96,11 +96,90 @@
 .adm-bi{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
 .adm-bi-col{min-width:0;}
 @media (max-width:760px){.adm-bi{grid-template-columns:1fr;}}
+  /* Reviewed Home refresh. Other admin tabs, sign-in and public pages keep their layout. */
+  body:has(#page-admin.active #adminPanelBox[style*="display: block"] #tab-home:not([style*="display: none"])) > :is(header,footer){display:none;}
+  #page-admin:has(#adminPanelBox[style*="display: block"] #tab-home:not([style*="display: none"])){
+    --home-ink:#10254c;--home-muted:#495d77;--home-line:#d8e2f0;--home-bg:#f0f4f9;
+    background:var(--home-bg);color:var(--home-ink);
+  }
+  #page-admin:has(#adminPanelBox[style*="display: block"] #tab-home:not([style*="display: none"])) > section{padding:0!important;}
+  #page-admin:has(#adminPanelBox[style*="display: block"] #tab-home:not([style*="display: none"])) .adm-wrap{max-width:none!important;padding:0;}
+  #page-admin:has(#adminPanelBox[style*="display: block"] #tab-home:not([style*="display: none"])) .adm-entry-title{display:none;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])){margin:0!important;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) .adm-shell{grid-template-columns:242px minmax(0,1fr);gap:0;min-height:100vh;}
+  #page-admin .adm-home-brand{display:none;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) .adm-home-brand{display:grid;justify-items:center;gap:10px;margin:0 0 9px;padding:16px 0 10px;border-bottom:1px solid #e8eef6;color:var(--home-muted);font-size:.66rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;}
+  #page-admin .adm-home-brand img{display:block;width:132px;max-width:100%;height:auto;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) .adm-side{top:0;max-height:100vh;min-height:min(100vh,870px);padding:0 15px 12px;border-right:1px solid var(--home-line);background:#fff;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) #adminTabs .admin-tab-btn{position:relative;justify-content:flex-start;padding:6px 12px 6px 35px;border:0;border-radius:7px;color:#263e60;min-height:32px;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) #adminTabs .admin-tab-btn::before{content:"";position:absolute;width:15px;height:15px;left:11px;top:50%;transform:translateY(-50%);background:#5a7398;mask:var(--adm-icon, var(--home-icon)) center/contain no-repeat;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) #adminTabs .admin-tab-btn.active{background:#e5eefb;color:#163c73;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) #adminTabs .admin-tab-btn.active::after{content:"";width:6px;height:6px;border-radius:50%;background:#426fae;margin-left:auto;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) .adm-group{margin:9px 0 1px;text-transform:uppercase;font-size:.64rem;letter-spacing:.13em;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) .adm-tag{margin-left:auto;color:#345276;background:#edf2fa;border:1px solid #dce6f3;text-transform:none;letter-spacing:0;}
+  #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) .adm-who{margin-top:16px;padding-top:10px;}
+  #page-admin #tab-home .adm-home-top{display:flex;align-items:center;gap:14px;min-height:61px;padding:0 28px;background:#fff;border-bottom:1px solid var(--home-line);font-size:.86rem;}
+  #page-admin #tab-home .adm-home-top span{color:var(--home-muted);}
+  #page-admin #tab-home .adm-home-body{padding:22px 28px 38px;max-width:1480px;margin:0 auto;}
+  #page-admin #tab-home .adm-home-hero{position:relative;isolation:isolate;overflow:hidden;padding:28px 27px 32px;border-radius:14px;background:linear-gradient(110deg,#101f42 35%,#203d6b);color:#fff;}
+  #page-admin #tab-home .adm-home-hero::after{content:"";position:absolute;z-index:-1;inset:5% -34% -110% 60%;transform:skewX(-44deg);background:repeating-linear-gradient(90deg,#aecafa38 0 1px,#91b2dd10 1px 23px,transparent 23px 47px);border-left:1px solid #96b5e34f;}
+  #page-admin #tab-home .adm-home-hero .adm-home-kicker{color:#c3d3ee;font-size:.68rem;letter-spacing:.16em;font-weight:750;text-transform:uppercase;margin:0 0 4px;}
+  #page-admin #tab-home .adm-home-hero h2{font:700 clamp(2rem,3.5vw,2.8rem)/1.1 Georgia,serif;color:#fff;margin:0 0 6px;}
+  #page-admin #tab-home .adm-home-hero p{color:#e0ebfc;margin:0;font-size:.97rem;}
+  #page-admin #tab-home .adm-home-overview{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:19px 0 10px;}
+  #page-admin #tab-home .adm-home-overview h3{font:700 1.52rem/1.25 Georgia,serif;margin:0;color:var(--home-ink);}
+  #page-admin #tab-home #admDashDate{margin:0;font-size:.8rem;color:var(--home-muted);}
+  #page-admin #tab-home .adm-dash{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  #page-admin #tab-home .adm-dash section{min-width:0;padding:16px;border:1px solid var(--home-line);border-radius:12px;background:#fff;box-shadow:0 1px 2px #1b396b07;}
+  #page-admin #tab-home .adm-dash section:last-child{grid-column:1/-1;}
+  #page-admin #tab-home .adm-home-cardhead{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:0 0 10px;}
+  #page-admin #tab-home .adm-home-cardicon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:9px;background:#e9f0fb;color:#2d5e9f;}
+  #page-admin #tab-home [data-home-card="linkaudit"] .adm-home-cardicon{background:#fdf1db;color:#8b5209;}
+  #page-admin #tab-home [data-home-card="visibility"] .adm-home-cardicon{background:#eaf0f5;color:#475f79;}
+  #page-admin #tab-home .adm-home-cardicon svg{height:18px;width:18px;}
+  #page-admin #tab-home .adm-home-cardcopy{min-width:0;flex:1 1 145px;}
+  #page-admin #tab-home .adm-home-cardcopy h4{font-size:1rem;line-height:1.25;margin:0;color:var(--home-ink);}
+  #page-admin #tab-home .adm-home-cardcopy p{font-size:.76rem;margin:2px 0 0;color:var(--home-muted);}
+  #page-admin #tab-home [data-adm-go]{margin-left:auto;min-height:36px;padding:3px 0 3px 8px;font-size:.76rem;font-weight:700;color:#23508b;border:0;background:none;cursor:pointer;}
+  #page-admin #tab-home [data-adm-go]:hover{text-decoration:underline;}
+  #page-admin #tab-home [data-adm-go]:focus-visible{outline:2px solid #275891;outline-offset:3px;}
+  #page-admin #tab-home .adm-dash li{padding:8px 0;border-top:1px solid #e7edf5;align-items:baseline;font-size:.86rem;}
+  #page-admin #tab-home .adm-dash li>span{min-width:0;overflow-wrap:anywhere;}
+  #page-admin #tab-home .adm-dash li>span:last-child{white-space:normal;text-align:right;color:var(--home-muted);}
+  #page-admin #tab-home .adm-home-badge{display:inline-block;border-radius:6px;padding:2px 7px;color:#214d83;background:#e7effb;font-weight:700;font-size:.73rem;}
+  #page-admin #tab-home .adm-home-badge.is-live{color:#205a3c;background:#e3f3eb;}
+  #page-admin #tab-home .adm-home-badge.is-soon{color:#78480d;background:#fdf0d9;}
+  @media(max-width:1080px){#page-admin #tab-home .adm-home-cardcopy{flex-basis:115px;}}
+  @media(max-width:860px){
+    #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) .adm-shell{grid-template-columns:1fr;}
+    #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) .adm-side{min-height:0;max-height:none;padding:10px 14px;border-right:0;}
+    #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) .adm-home-brand{display:none;}
+    #page-admin #adminPanelBox:has(#tab-home:not([style*="display: none"])) #adminTabs .admin-tab-btn{min-height:44px;}
+    #page-admin #tab-home .adm-home-top{min-height:43px;padding:0 15px;}
+    #page-admin #tab-home .adm-home-body{padding:14px 14px 30px;}
+  }
+  @media(max-width:640px){#page-admin #tab-home .adm-dash{grid-template-columns:1fr;}#page-admin #tab-home .adm-home-hero{padding:22px 16px;}#page-admin #tab-home [data-adm-go]{min-height:44px;}}
+  #page-admin #adminTabs [data-tab="home"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="pages"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h8l4%204v14H6zM14%203v5h5M9%2012h6m-6%204h6%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="content"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%205h16M4%2010h13M4%2015h10M4%2020h7%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="notices"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%208a6%206%200%200%200-12%200c0%206-3%206-3%208h18c0-2-3-2-3-8m-8%2011a2%202%200%200%200%204%200%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="resources"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m10%2013%204-4m-6%207-2%202a3%203%200%200%201-4-4l4-4a3%203%200%200%201%204%200m4-2%202-2a3%203%200%200%201%204%204l-4%204a3%203%200%200%201-4%200%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="forwardlinks"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2013v7H4V4h7m4%200h5v5m0-5-9%209%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="partners"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%228%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M2%2020v-2a4%204%200%200%201%204-4h6a4%204%200%200%201%204%204v2m1-15a3%203%200%200%201%200%206m5%209v-2a4%204%200%200%200-3-4%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="calendar"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%203v4m10-4v4M3%2010h18%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="askcjhq"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020v-6a8%208%200%201%201%204%205zm6-10a2%202%200%201%201%203%202c-1%201-1%201-1%202m0%203h.01%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="messages"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22m4%207%208%206%208-6%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="linkaudit"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v6m0%204h.01%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="analytics"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%203v17h17M8%2016v-4m5%204V7m5%209v-6%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="settings"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206h6m4%200h8M3%2012h12m4%200h2M3%2018h2m4%200h12%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%226%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2218%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="visibility"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2012s4-6%2010-6%2010%206%2010%206-4%206-10%206-10-6-10-6Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="staff"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%2022%201-1c4-3%207-5%207-11V6l-8-4-8%204v4c0%206%203%208%207%2011zM9%2012l2%202%204-4%22%2F%3E%3C%2Fsvg%3E");}
+  #page-admin #adminTabs [data-tab="history"]{--adm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E");}
 </style>
   <section style="padding-top:56px; min-height:70vh;">
     <div class="section-inner adm-wrap" style="max-width:1180px;">
-      <span class="eyebrow">CJHQ Staff</span>
-      <h1 style="font-size:1.8rem; margin-top:10px;">Site Admin</h1>
+      <span class="eyebrow adm-entry-title">CJHQ Staff</span>
+      <h1 class="adm-entry-title" style="font-size:1.8rem; margin-top:10px;">Site Admin</h1>
 
       <div id="adminLoginBox" class="card" style="max-width:360px; margin-top:20px;">
         <p style="font-size:.9rem; color:var(--muted);">Sign in with your CJHQ staff account to manage the site.</p>
@@ -132,6 +211,7 @@
       <div id="adminPanelBox" style="display:none; margin-top:20px;">
         <div class="adm-shell">
         <aside class="adm-side">
+          <div class="adm-home-brand"><img src="/cjhq-logo.png" alt="CJHQ" width="132"><span>CJHQ Website Admin</span></div>
           <button type="button" class="adm-menu-toggle" id="admMenuToggle" aria-expanded="false" aria-controls="adminTabs">
             <span class="adm-menu-icon" aria-hidden="true">&#9776;</span>
             <span id="admMenuCurrent">Home</span>
@@ -173,9 +253,12 @@
              Read-only summary built from the same collections the tabs use.
              Nothing here writes to Firestore. -->
         <div class="admin-tab-panel" id="tab-home">
-          <h2 class="adm-h2">Home</h2>
-          <p class="adm-sub" id="admDashDate"></p>
-          <div id="admDashboard" class="adm-dash"><p class="adm-muted">Loading&hellip;</p></div>
+          <div class="adm-home-top"><strong>Site Admin</strong><span aria-hidden="true">/</span><span>Home</span></div>
+          <div class="adm-home-body">
+            <div class="adm-home-hero"><p class="adm-home-kicker">CJHQ Staff Workspace</p><h2>Home</h2><p>See new messages, upcoming updates and issues to review.</p></div>
+            <div class="adm-home-overview"><h3>Website overview</h3><p id="admDashDate"></p></div>
+            <div id="admDashboard" class="adm-dash"><p class="adm-muted">Loading&hellip;</p></div>
+          </div>
         </div>
 
 

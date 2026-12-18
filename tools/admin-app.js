@@ -3114,7 +3114,7 @@ async function renderAdminDashboard(){
   const soon = admAddDaysISO(today, 7);
   const weekAgo = admAddDaysISO(today, -7);
   const dateEl = document.getElementById('admDashDate');
-  if(dateEl) dateEl.textContent = 'Today: ' + admFmtDay(today) + '. Starting/ending soon means within 7 days.';
+  if(dateEl) dateEl.textContent = new Date(today+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   const safe = (p) => p.then(v => v || [], () => null);   // null = could not load
   try{
     const [notices, pages, messages, reports, audits] = await Promise.all([
@@ -3126,14 +3126,26 @@ async function renderAdminDashboard(){
     ]);
     try{ await loadSectionVisibility(); }catch(e){ /* shown as unavailable below */ }
 
-    const section = (title, tab, items, empty) => `
-      <section>
-        <h3><span>${title}</span>${tab ? `<button type="button" data-adm-go="${tab}">Open</button>` : ''}</h3>
+    const cardStyles = {
+      messages: ['Contact form · Last 7 days', 'Open Messages', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'],
+      notices: ['Banners and popups · Next 7 days', 'Open Notices', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8m-8 11a2 2 0 0 0 4 0"/></svg>'],
+      pages: ['Custom pages · Next 7 days', 'Open Pages', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6m-6 4h6"/></svg>'],
+      linkaudit: ['Resource audit and visitor reports', 'Open Link Audit', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>'],
+      visibility: ['Section visibility on the public site', 'Open Publishing', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2"/></svg>'],
+    };
+    const section = (title, tab, items, empty) => {
+      const [sub, button, icon] = cardStyles[tab];
+      return `<section data-home-card="${tab}">
+        <div class="adm-home-cardhead"><span class="adm-home-cardicon" aria-hidden="true">${icon}</span>
+          <div class="adm-home-cardcopy"><h4>${title}</h4><p>${sub}</p></div>
+          <button type="button" data-adm-go="${tab}">${button} <span aria-hidden="true">&rarr;</span></button></div>
         ${items === null
           ? `<p class="adm-muted">Could not load. Check your connection or sign-in.</p>`
           : items.length ? `<ul>${items.join('')}</ul>` : `<p class="adm-muted">${empty}</p>`}
       </section>`;
+    };
     const li = (left, right) => `<li><span>${left}</span><span>${right || ''}</span></li>`;
+    const badge = (text, variant='') => `<span class="adm-home-badge ${variant}">${text}</span>`;
     const title = (x) => esc(x.title_en || x.titleEn || x.title_fr || x.titleFr || x.slug || x.id || 'Untitled');
 
     // Messages: there is no read/unread flag in the data, so "new" = last 7 days.
@@ -3156,10 +3168,10 @@ async function renderAdminDashboard(){
       n.filter(isLiveNow).forEach(x => {
         const ends = (x.endsOn||'').trim();
         const endingSoon = ends && ends <= soon;
-        noticeItems.push(li(`${kind(x)}: ${title(x)}`, endingSoon ? `<span class="adm-flag">ends ${esc(admFmtDay(ends))}</span>` : 'live'));
+        noticeItems.push(li(`${kind(x)}: ${title(x)}`, endingSoon ? badge('Ends ' + esc(admFmtDay(ends)), 'is-soon') : badge('Live', 'is-live')));
       });
       n.filter(x => scheduleState(x) === 'scheduled' && (x.startsOn||'') <= soon)
-        .forEach(x => noticeItems.push(li(`${kind(x)}: ${title(x)}`, 'starts ' + esc(admFmtDay(x.startsOn)))));
+        .forEach(x => noticeItems.push(li(`${kind(x)}: ${title(x)}`, badge('Starts ' + esc(admFmtDay(x.startsOn))))));
     }
 
     // Pages: scheduled to start soon, live and ending soon.
@@ -3169,8 +3181,8 @@ async function renderAdminDashboard(){
       pages.forEach(p => {
         const st = cjhqPageLifecycle(p);
         const from = String(p.start_date||'').trim(), to = String(p.end_date||'').trim();
-        if(st === 'scheduled' && from <= soon) pageItems.push(li(title(p), 'starts ' + esc(admFmtDay(from))));
-        else if(st === 'live' && to && to <= soon) pageItems.push(li(title(p), `<span class="adm-flag">ends ${esc(admFmtDay(to))}</span>`));
+        if(st === 'scheduled' && from <= soon) pageItems.push(li(title(p), badge('Starts ' + esc(admFmtDay(from)))));
+        else if(st === 'live' && to && to <= soon) pageItems.push(li(title(p), badge('Ends ' + esc(admFmtDay(to)), 'is-soon')));
       });
     }
 
@@ -3194,11 +3206,11 @@ async function renderAdminDashboard(){
     }
 
     box.innerHTML =
-      section('New messages (last 7 days)', 'messages', msgItems, 'No new messages this week.') +
+      section('New messages', 'messages', msgItems, 'No new messages this week.') +
       section('Notices live or starting soon', 'notices', noticeItems, 'No notices live or starting in the next 7 days.') +
       section('Pages starting or ending soon', 'pages', pageItems, 'Nothing starting or ending in the next 7 days.') +
       section('Link problems', 'linkaudit', linkItems, 'No broken-link reports in the last 30 days.') +
-      section('Publishing (hidden sections)', 'visibility', pubItems, 'No sections.');
+      section('Publishing', 'visibility', pubItems, 'No sections.');
   }finally{
     ADM_DASH_BUSY = false;
   }
