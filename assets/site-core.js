@@ -469,12 +469,14 @@ function renderAccordion(){
 /* ---------- Resource cells: click opens a CJHQ-voice "how to apply" popup ---------- */
 const CONTENT_MANIFEST = [
   {cid:'accessibility-1', page:'page-accessibility', pageLabel:'Accessibility Statement', tag:'h1', label:'Accessibility Statement', default_en:'Accessibility Statement', default_fr:'Déclaration d\'accessibilité'},
+  {cid:'accessibility-1b', page:'page-accessibility', pageLabel:'Accessibility Statement', tag:'p', label:'Last updated date', default_en:'<strong>Last updated:</strong> December 21, 2026', default_fr:'<strong>Dernière mise à jour :</strong> 21 décembre 2026'},
   {cid:'accessibility-2', page:'page-accessibility', pageLabel:'Accessibility Statement', tag:'p', label:'The Jewish Hasidic Council of Quebec (CJHQ) is committed to providing ', default_en:'The Jewish Hasidic Council of Quebec (CJHQ) is committed to providing a website that is accessible to all visitors.', default_fr:'Le Conseil des Juifs Hassidiques du Québec (CJHQ) s\'engage à offrir un site Web accessible à tous les visiteurs.'},
   {cid:'accessibility-3', page:'page-accessibility', pageLabel:'Accessibility Statement', tag:'p', label:'We strive to make our website easy to navigate and compatible with com', default_en:'We strive to make our website easy to navigate and compatible with commonly used browsers, mobile devices, and assistive technologies.', default_fr:'Nous nous efforçons de rendre notre site Web facile à naviguer et compatible avec les navigateurs, les appareils mobiles et les technologies d\'assistance couramment utilisés.'},
   {cid:'accessibility-4', page:'page-accessibility', pageLabel:'Accessibility Statement', tag:'p', label:'As our website continues to evolve, we will make reasonable efforts to', default_en:'As our website continues to evolve, we will make reasonable efforts to improve accessibility and enhance the user experience for everyone.', default_fr:'Alors que notre site Web continue d\'évoluer, nous déploierons des efforts raisonnables pour améliorer l\'accessibilité et bonifier l\'expérience utilisateur pour tous.'},
   {cid:'accessibility-5', page:'page-accessibility', pageLabel:'Accessibility Statement', tag:'p', label:'If you experience difficulty accessing any part of this website or req', default_en:'If you experience difficulty accessing any part of this website or require information in an alternative format, we encourage you to contact CJHQ through our Contact page.', default_fr:'Si vous éprouvez de la difficulté à accéder à une partie de ce site Web ou si vous avez besoin d\'information dans un autre format, nous vous encourageons à communiquer avec le CJHQ par notre page Contact.'},
   {cid:'accessibility-6', page:'page-accessibility', pageLabel:'Accessibility Statement', tag:'p', label:'We value your feedback and will make every reasonable effort to improv', default_en:'We value your feedback and will make every reasonable effort to improve accessibility wherever possible.', default_fr:'Nous accordons de la valeur à vos commentaires et déploierons tous les efforts raisonnables pour améliorer l\'accessibilité dans la mesure du possible.'},
   {cid:'terms-1', page:'page-terms', pageLabel:'Terms of Use', tag:'h1', label:'Terms of Use', default_en:'Terms of Use', default_fr:'Conditions d\'utilisation'},
+  {cid:'terms-1b', page:'page-terms', pageLabel:'Terms of Use', tag:'p', label:'Last updated date', default_en:'<strong>Last updated:</strong> December 21, 2026', default_fr:'<strong>Dernière mise à jour :</strong> 21 décembre 2026'},
   {cid:'terms-2', page:'page-terms', pageLabel:'Terms of Use', tag:'p', label:'By accessing and using this website, you agree to these Terms of Use.', default_en:'By accessing and using this website, you agree to these Terms of Use.', default_fr:'En accédant à ce site Web et en l\'utilisant, vous acceptez les présentes conditions d\'utilisation.'},
   {cid:'terms-3', page:'page-terms', pageLabel:'Terms of Use', tag:'h2', label:'Website Purpose', default_en:'Website Purpose', default_fr:'Objet du site Web'},
   {cid:'terms-4', page:'page-terms', pageLabel:'Terms of Use', tag:'p', label:'The CJHQ website provides community information, official resource lin', default_en:'The CJHQ website provides community information, official resource links, and general information about the work of the Jewish Hasidic Council of Quebec.', default_fr:'Le site Web du CJHQ offre de l\'information communautaire, des liens vers des ressources officielles et de l\'information générale sur le travail du Conseil des Juifs Hassidiques du Québec.'},
@@ -530,7 +532,7 @@ const CONTENT_MANIFEST = [
   {cid:'contact-1', page:'page-contact', pageLabel:'Contact CJHQ', tag:'h1', label:'We\'re Here to Help', default_en:'We\'re Here to Help', default_fr:'Nous sommes là pour vous aider'},
   {cid:'contact-2', page:'page-contact', pageLabel:'Contact CJHQ', tag:'p', label:'Whether you are a community member, government official, public instit', default_en:'Whether you are a community member, government official, public institution, journalist, community organization, or have a general question, the Jewish Hasidic Council of Quebec (CJHQ) welcomes your inquiry.', default_fr:'Que vous soyez un membre de la communauté, un représentant gouvernemental, une institution publique, un journaliste, un organisme communautaire ou que vous ayez une question générale, le Conseil des Juifs Hassidiques du Québec (CJHQ) accueille votre demande.'},
   {cid:'contact-3', page:'page-contact', pageLabel:'Contact CJHQ', tag:'p', label:'Our goal is to ensure that every request reaches the appropriate membe', default_en:'Our goal is to ensure that every request reaches the appropriate member of our team so that it can be handled efficiently and professionally.', default_fr:'Notre objectif est de veiller à ce que chaque demande soit acheminée au bon membre de notre équipe afin qu\'elle soit traitée de façon efficace et professionnelle.'},
-  {cid:'contact-4', page:'page-contact', pageLabel:'Contact CJHQ', tag:'h3', label:'How can we assist you?', default_en:'How can we assist you?', default_fr:'Comment pouvons-nous vous aider?'},
+  {cid:'contact-4', page:'page-contact', pageLabel:'Contact CJHQ', tag:'h2', label:'How can we assist you?', default_en:'How can we assist you?', default_fr:'Comment pouvons-nous vous aider?'},
   {cid:'contact-5', page:'page-contact', pageLabel:'Contact CJHQ', tag:'p', label:'Please begin by selecting the option that best describes you. The form', default_en:'Please begin by selecting the option that best describes you. The form will automatically display the questions most relevant to your inquiry.', default_fr:'Veuillez d\'abord sélectionner l\'option qui vous décrit le mieux. Le formulaire affichera automatiquement les questions les plus pertinentes pour votre demande.'},
   {cid:'contact-6', page:'page-contact', pageLabel:'Contact CJHQ', tag:'p', label:'I am a:', default_en:'I am a:', default_fr:'Je suis :'},
   {cid:'contact-22', page:'page-contact', pageLabel:'Contact CJHQ', tag:'h2', label:'Thank You', default_en:'Thank You', default_fr:'Merci'},
@@ -1970,9 +1972,23 @@ function updatePageMeta(name){
   const resourceDetail = name === 'resources'
     && /^\/(?:fr\/ressources|resources)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(location.pathname)
     && RESOURCE_BY_SLUG[location.pathname.split('/').pop()];
-  const url = (name === '404' || resourceDetail)
-    ? (location.origin + location.pathname)
-    : (location.origin + pathForPage(name, isFr ? 'fr' : 'en'));
+  // The canonical, og:url and the title describe the ADDRESS THAT WAS SERVED,
+  // never the language the visitor happens to be reading in.
+  //
+  // This used to read pathForPage(name, isFr ? 'fr' : 'en'), which meant that
+  // a visitor with a saved French preference opening /about got French content
+  // at /about with <link rel="canonical"> rewritten to /fr/a-propos - every
+  // English URL telling search engines that its real version was the French
+  // one. The language is now decided by the URL (see the head script in
+  // index.html), so the two always agree; self-referencing the served path
+  // keeps them agreeing even if that ever changes again.
+  const servedPath = (function(){
+    let p = String(location.pathname || '/').replace(/index\.html$/i, '');
+    if(p === '/fr') p = '/fr/';
+    if(p !== '/fr/' && p.length > 1) p = p.replace(/\/+$/, '');
+    return p || '/';
+  })();
+  const url = location.origin + servedPath;
   const detailTitle = resourceDetail ? ((isFr ? resourceDetail.fr : resourceDetail.en) + ' | CJHQ') : title;
   const detailDesc = resourceDetail ? (isFr ? resourceDetail.desc_fr : resourceDetail.desc_en) : desc;
   document.getElementById('pageTitle').textContent = detailTitle;
