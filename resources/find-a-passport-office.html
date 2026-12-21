@@ -203,7 +203,7 @@
   network request at all. Every step is wrapped so that a failure anywhere
   falls through to English rather than blocking the page.
 -->
-<script>(function(){var KEY="cjhq_language";var CA_TZ=["America/Toronto","America/Montreal","America/Vancouver","America/Edmonton","America/Winnipeg","America/Halifax","America/St_Johns","America/Regina","America/Moncton","America/Glace_Bay","America/Goose_Bay","America/Iqaluit","America/Whitehorse","America/Yellowknife","America/Inuvik","America/Dawson_Creek","America/Fort_Nelson","America/Rankin_Inlet","America/Resolute","America/Cambridge_Bay","America/Creston","America/Dawson","America/Atikokan","America/Blanc-Sablon","America/Nipigon","America/Coral_Harbour","America/Rainy_River","America/Thunder_Bay","America/Swift_Current","America/Pangnirtung"];function saved(){try{var v=localStorage.getItem(KEY);return v==="en"||v==="fr"?v:null}catch(e){return null}}function edgeGeo(){try{var m=document.cookie.match(/(?:^|;\s*)cjhq_geo=([^;]*)/);if(!m)return null;var g=JSON.parse(decodeURIComponent(m[1]));return g&&typeof g.country==="string"?g:null}catch(e){return null}}function fromEdge(g){if(g.country!=="CA")return"en";var city=String(g.city||"").toLowerCase();if(city.indexOf("outremont")>-1)return"en";if(city.indexOf("plateau")>-1)return"en";return"fr"}function fromBrowser(){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}if(!tz||CA_TZ.indexOf(tz)===-1)return"en";var langs=[];try{langs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]}catch(e){}for(var i=0;i<langs.length;i++){var l=String(langs[i]||"").toLowerCase();if(l.indexOf("fr")===0)return"fr";if(l.indexOf("en")===0)return"en"}return"fr"}var forced=null;try{var f=document.documentElement.getAttribute("data-force-lang");if(f==="fr"||f==="en")forced=f}catch(e){}var lang="en";try{var s=saved();if(forced){lang=forced}else if(s){lang=s}else{var g=edgeGeo();lang=g?fromEdge(g):fromBrowser()}}catch(e){lang=forced||"en"}window.__CJHQ_LANG=lang==="fr"?"fr":"en";if(window.__CJHQ_LANG==="fr"){document.documentElement.classList.add("lang-fr");document.documentElement.lang="fr"}})();</script>
+<script>(function(){var KEY="cjhq_language";var CA_TZ=["America/Toronto","America/Montreal","America/Vancouver","America/Edmonton","America/Winnipeg","America/Halifax","America/St_Johns","America/Regina","America/Moncton","America/Glace_Bay","America/Goose_Bay","America/Iqaluit","America/Whitehorse","America/Yellowknife","America/Inuvik","America/Dawson_Creek","America/Fort_Nelson","America/Rankin_Inlet","America/Resolute","America/Cambridge_Bay","America/Creston","America/Dawson","America/Atikokan","America/Blanc-Sablon","America/Nipigon","America/Coral_Harbour","America/Rainy_River","America/Thunder_Bay","America/Swift_Current","America/Pangnirtung"];function saved(){try{var v=localStorage.getItem(KEY);return v==="en"||v==="fr"?v:null}catch(e){return null}}function edgeGeo(){try{var m=document.cookie.match(/(?:^|;\s*)cjhq_geo=([^;]*)/);if(!m)return null;var g=JSON.parse(decodeURIComponent(m[1]));return g&&typeof g.country==="string"?g:null}catch(e){return null}}function fromEdge(g){if(g.country!=="CA")return"en";var city=String(g.city||"").toLowerCase();if(city.indexOf("outremont")>-1)return"en";if(city.indexOf("plateau")>-1)return"en";return"fr"}function fromBrowser(){var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}if(!tz||CA_TZ.indexOf(tz)===-1)return"en";var langs=[];try{langs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]}catch(e){}for(var i=0;i<langs.length;i++){var l=String(langs[i]||"").toLowerCase();if(l.indexOf("fr")===0)return"fr";if(l.indexOf("en")===0)return"en"}return"fr"}var forced=null;try{var f=document.documentElement.getAttribute("data-force-lang");if(f==="fr"||f==="en")forced=f}catch(e){}function normPath(p){p=String(p||"").replace(/index\.html$/i,"");if(p!=="/fr/"&&p.length>1)p=p.replace(/\/+$/,"");return p||"/"}function fromRoute(){try{var here=normPath(location.pathname);var links=document.querySelectorAll('link[rel="alternate"][hreflang]');var paths={};for(var i=0;i<links.length;i++){var tag=(links[i].getAttribute("hreflang")||"").toLowerCase();if(tag!=="en"&&tag!=="fr")continue;var href=links[i].getAttribute("href");if(!href)continue;paths[tag]=normPath(new URL(href,location.href).pathname)}if(paths.en&&here===paths.en)return"en";if(paths.fr&&here===paths.fr)return"fr"}catch(e){}return null}var lang="en";try{var s=saved();var routed=forced||fromRoute();if(routed){lang=routed}else if(s){lang=s}else{var g=edgeGeo();lang=g?fromEdge(g):fromBrowser()}}catch(e){lang=forced||"en"}window.__CJHQ_LANG=lang==="fr"?"fr":"en";if(window.__CJHQ_LANG==="fr"){document.documentElement.classList.add("lang-fr");document.documentElement.lang="fr"}})();</script>
 <link rel="stylesheet" href="/assets/belgium-page.css">
 </head>
 <body>
@@ -733,10 +733,10 @@
   <section class="alt" style="padding-top:0;">
     <div class="section-inner grid-2 contact-grid">
       <div>
-        <h3 data-cid="contact-4" style="margin-top:24px; margin-bottom:2px;">
+        <h2 data-cid="contact-4" style="font-size:1.15rem; font-weight:600; margin-top:24px; margin-bottom:2px;">
         <span data-en>How can we assist you?</span>
         <span data-fr>Comment pouvons-nous vous aider?</span>
-      </h3>
+      </h2>
         <p data-cid="contact-5" style="font-size:.86rem; color:var(--muted); margin-bottom:14px;">
         <span data-en>Please begin by selecting the option that best describes you. The form will automatically display the questions most relevant to your inquiry.</span>
         <span data-fr>Veuillez d'abord sélectionner l'option qui vous décrit le mieux. Le formulaire affichera automatiquement les questions les plus pertinentes pour votre demande.</span>
@@ -759,8 +759,8 @@
       </div>
 
       <div style="margin-top:24px;">
-        <h3 data-en>Contact Information</h3>
-        <h3 data-fr>Coordonnées</h3>
+        <h2 data-en style="font-size:1.15rem; font-weight:600;">Contact Information</h2>
+        <h2 data-fr style="font-size:1.15rem; font-weight:600;">Coordonnées</h2>
         <p style="font-weight:600; margin-bottom:8px;"><span data-en id="contactOrgEn">The Jewish Hasidic Council of Quebec</span><span data-fr id="contactOrgFr">Le Conseil des Juifs Hassidiques du Québec</span></p>
         <div class="contact-info-item">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
@@ -996,6 +996,10 @@
         <span data-en>Terms of Use</span>
         <span data-fr>Conditions d'utilisation</span>
       </h1>
+      <p data-cid="terms-1b" style="font-size:.85rem; color:var(--muted);">
+        <span data-en><strong>Last updated:</strong> December 21, 2026</span>
+        <span data-fr><strong>Dernière mise à jour :</strong> 21 décembre 2026</span>
+      </p>
       <p data-cid="terms-2">
         <span data-en>By accessing and using this website, you agree to these Terms of Use.</span>
         <span data-fr>En accédant à ce site Web et en l'utilisant, vous acceptez les présentes conditions d'utilisation.</span>
@@ -1101,6 +1105,10 @@
         <span data-en>Accessibility Statement</span>
         <span data-fr>Déclaration d'accessibilité</span>
       </h1>
+      <p data-cid="accessibility-1b" style="font-size:.85rem; color:var(--muted);">
+        <span data-en><strong>Last updated:</strong> December 21, 2026</span>
+        <span data-fr><strong>Dernière mise à jour :</strong> 21 décembre 2026</span>
+      </p>
     </div>
   </section>
 
