@@ -1261,6 +1261,44 @@
     if(f === 'fr' || f === 'en') forced = f;
   }catch(e){}
 
+  // 0b. The URL decides the language on any page that is one half of an
+  //     English/French pair. Those pages declare the pair themselves, in the
+  //     reciprocal hreflang links above, so this needs no per-page marker and
+  //     covers every generated route, the 134 resource detail pages and the
+  //     statement pages alike.
+  //
+  //     Why this exists: before it, a saved French preference made an English
+  //     URL render French, and updatePageMeta() then rewrote that URL's
+  //     canonical to the French one - /about told Google its canonical was
+  //     /fr/a-propos. The address a visitor opened is the clearest statement
+  //     of the language they asked for, so it wins over a stored guess; the
+  //     EN|FR toggle still works and moves them to the other URL.
+  //
+  //     Pages with no counterpart (admin-created notices, the borough bounce
+  //     pages) declare no alternates, fall through, and keep the saved choice.
+  function normPath(p){
+    p = String(p || '').replace(/index\.html$/i, '');
+    if(p !== '/fr/' && p.length > 1) p = p.replace(/\/+$/, '');
+    return p || '/';
+  }
+  function fromRoute(){
+    try{
+      var here = normPath(location.pathname);
+      var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+      var paths = {};
+      for(var i = 0; i < links.length; i++){
+        var tag = (links[i].getAttribute('hreflang') || '').toLowerCase();
+        if(tag !== 'en' && tag !== 'fr') continue;
+        var href = links[i].getAttribute('href');
+        if(!href) continue;
+        paths[tag] = normPath(new URL(href, location.href).pathname);
+      }
+      if(paths.en && here === paths.en) return 'en';
+      if(paths.fr && here === paths.fr) return 'fr';
+    }catch(e){}
+    return null;
+  }
+
   var lang = 'en';
   try{
     // On /fr/ the URL itself is the language declaration - it has a French
@@ -1269,7 +1307,8 @@
     // which is exactly the mismatch this route exists to avoid. Their choice is
     // still respected: the toggle works, and it applies everywhere else.
     var s = saved();
-    if(forced){ lang = forced; }
+    var routed = forced || fromRoute();
+    if(routed){ lang = routed; }
     else if(s){ lang = s; }
     else {
       var g = edgeGeo();
