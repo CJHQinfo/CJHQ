@@ -119,6 +119,50 @@ jobs:
           print(f'Verified {n} Turnstile widgets and all contact endpoints')
           PY_CHECK
           python3 tools/verify-pages-artifact.py "$RUNNER_TEMP/cjhq-pages"
+      # Emergency mode is explicitly controlled by the repository owner. The
+      # normal source stays intact; all later routine builds respect the switch.
+      - name: Validate the email-only fallback switch
+        env:
+          EMAIL_ONLY: ${{ vars.CJHQ_CONTACT_EMAIL_ONLY }}
+        run: |
+          case "$EMAIL_ONLY" in
+            ""|false|true) ;;
+            *) echo "::error::Invalid CJHQ_CONTACT_EMAIL_ONLY value"; exit 1 ;;
+          esac
+      - name: Prepare approved bilingual email-only fallback if enabled
+        if: vars.CJHQ_CONTACT_EMAIL_ONLY == 'true'
+        run: |
+          python3 - "$RUNNER_TEMP/cjhq-pages" <<'PY_FALLBACK'
+          #!/usr/bin/env python3
+          """Render a fail-closed bilingual email-only fallback in a verified public artifact."""
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import re,sys
+          root=Path(sys.argv[1])
+          assert (root/'assets/site-core.js').exists() and not (root/'functions').exists()
+          form=re.compile(r'<form\b(?=[^>]*\bid="contactForm")[^>]*>.*?</form>',re.S|re.I)
+          cats=re.compile(r'<p\b[^>]*>\s*<span data-en>I am a:</span>\s*<span data-fr>Je suis :</span>\s*</p>\s*<div class="cat-toggle" id="catToggle"></div>',re.S)
+          fallback='''<div id="contactEmailOnly" role="status">
+            <p data-en>The online contact form is temporarily unavailable. Please email us directly at <a href="mailto:info@cjhq.org">info@cjhq.org</a>.</p>
+            <p data-fr>Le formulaire de contact en ligne est temporairement indisponible. Veuillez nous écrire directement à <a href="mailto:info@cjhq.org">info@cjhq.org</a>.</p>
+          </div>'''
+          n=0
+          for p in root.rglob('*.html'):
+              raw=p.read_text(encoding='utf-8')
+              if not form.search(raw): continue
+              out,count=form.subn(fallback,raw)
+              assert count==1, p
+              out,cat_count=cats.subn('',out)
+              assert cat_count==1,p
+              assert 'id="contactForm"' not in out and 'class="cf-turnstile"' not in out and 'id="contactSubmitBtn"' not in out,p
+              p.write_text(out,encoding='utf-8'); n+=1
+          assert n>0
+          for p in (root/'contact.html',root/'fr/contact.html',root/'admin.html'):
+              s=p.read_text()
+              assert 'id="contactEmailOnly"' in s and 'mailto:info@cjhq.org' in s and 'id="contactForm"' not in s,p
+          print(f'Email-only fallback: disabled contact forms in {n} HTML copies; no intake connection or submission controls.')
+          PY_FALLBACK
+          python3 tools/verify-pages-artifact.py "$RUNNER_TEMP/cjhq-pages"
       - name: Retain verified preview artifact for rollback
         if: github.ref_name == 'cloudflare-migration-review'
         uses: actions/upload-artifact@v4
