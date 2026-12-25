@@ -2270,12 +2270,15 @@ setLang(window.__CJHQ_LANG === 'fr' ? 'fr' : 'en');
 })();
 
 // ---------- CONTACT FORM (verified server intake) ----------
-// Replace the two deployment markers only after the server, secrets and
-// Firestore rules are deployed and tested. Leaving them unset fails closed.
-const CONTACT_INTAKE_URL = 'https://contact-intake-qu3jib66wa-ue.a.run.app';
+// Review draft: execute only on the approved production hostname.
+const CONTACT_INTAKE_URL = '/api/contact';
 const contactForm = document.getElementById('contactForm');
 if(contactForm){
+  let submissionId = null;
+  let inFlight = false;
+  let uncertain = false;
   const resetContactStatus = () => {
+    if(uncertain) return;
     const statusEl = document.getElementById('contactFormStatus');
     const successEl = document.getElementById('contactSuccess');
     if(statusEl){ statusEl.textContent = ''; statusEl.style.display = 'none'; }
@@ -2285,33 +2288,62 @@ if(contactForm){
   window.addEventListener('pageshow', resetContactStatus);
   contactForm.addEventListener('submit', async function(e){
     e.preventDefault();
+    if(inFlight) return;
     const statusEl = document.getElementById('contactFormStatus');
     const btn = document.getElementById('contactSubmitBtn');
     const isFr = document.documentElement.classList.contains('lang-fr');
+    inFlight = true;
     btn.disabled = true;
+    let attempted = false;
+    let definitive = false;
     try {
-      if(CONTACT_INTAKE_URL.startsWith('__') || !window.turnstile) throw new Error('intake unavailable');
+      if(location.origin !== 'https://cjhq.org' || !window.turnstile || !window.crypto?.randomUUID) throw new Error('intake unavailable');
+      if(!submissionId) submissionId = crypto.randomUUID();
       const plain = Object.fromEntries(new FormData(contactForm));
       plain.lang = isFr ? 'fr' : 'en';
-      const response = await fetch(CONTACT_INTAKE_URL, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(plain)
-      });
-      if(!response.ok) throw new Error('intake rejected');
-      const successEl = document.getElementById('contactSuccess');
-      if(successEl) successEl.hidden = false;
+      plain.submission_id = submissionId;
+      const controller = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(), 40000);
+      let response;
+      try {
+        attempted = true;
+        response = await fetch(CONTACT_INTAKE_URL, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          credentials:'omit', cache:'no-store', redirect:'error',
+          body:JSON.stringify(plain), signal:controller.signal
+        });
+      } finally { clearTimeout(timeout); }
+      const result = await response.json();
+      if(!response.ok || result.ok!==true){
+        definitive = ['invalid','challenge','size','limit','origin','method','type','not_found','unavailable'].includes(result.error)
+          && response.status!==409 && result.error!=='save_unconfirmed';
+        throw new Error('intake rejected');
+      }
+      const successEl=document.getElementById('contactSuccess');
+      if(successEl) successEl.hidden=false;
+      if(statusEl){statusEl.textContent='';statusEl.style.display='none';}
       contactForm.reset();
+      submissionId=null;
+      uncertain=false;
     } catch(err) {
-      statusEl.textContent = isFr
-        ? 'Une erreur est survenue. Veuillez réessayer ou nous écrire directement à info@cjhq.org.'
-        : 'Something went wrong. Please try again, or email us directly at info@cjhq.org.';
-      statusEl.style.color = '#B3261E';
-      statusEl.style.display = 'block';
-      const successEl = document.getElementById('contactSuccess');
-      if(successEl) successEl.hidden = true;
+      // Keep the same in-memory submission ID through uncertain retries. Do not
+      // retry automatically or suggest sending a new message if save may have succeeded.
+      if(attempted&&!definitive) uncertain=true;
+      statusEl.textContent = uncertain
+        ? (isFr
+          ? 'Nous ne pouvons pas confirmer la réception de votre message. Veuillez ne pas le soumettre de nouveau. Écrivez-nous à info@cjhq.org pour vérifier sa réception.'
+          : 'We cannot confirm receipt of your message. Please do not submit it again. Email info@cjhq.org to confirm receipt.')
+        : (isFr
+          ? 'Le formulaire n’a pas pu envoyer votre message. Veuillez réessayer ou nous écrire directement à info@cjhq.org.'
+          : 'The form could not send your message. Please try again, or email us directly at info@cjhq.org.');
+      statusEl.style.color='#B3261E';
+      statusEl.style.display='block';
+      const successEl=document.getElementById('contactSuccess');
+      if(successEl) successEl.hidden=true;
     } finally {
       if(window.turnstile) window.turnstile.reset();
-      btn.disabled = false;
+      btn.disabled=false;
+      inFlight=false;
     }
   });
 }
