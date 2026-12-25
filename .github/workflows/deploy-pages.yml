@@ -33,20 +33,16 @@ on:
 
 permissions:
   contents: write   # the commit-back step pushes regenerated preview files
-  pages: write
-  id-token: write
 concurrency:
-  group: public-pages
+  group: public-pages-${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    if: github.ref_name == 'main' || github.ref_name == 'cloudflare-migration-review'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -89,43 +85,65 @@ jobs:
       - name: Verify artifact assets and exclusions
         run: |
           python3 tools/verify-pages-artifact.py "$RUNNER_TEMP/cjhq-pages"
-      - uses: actions/upload-pages-artifact@v5
+      # Preserve public-file verification, then add Cloudflare-only hosting metadata.
+      - name: Verify contact integration and add Pages-only indexing headers
+        run: |
+          python3 - "$RUNNER_TEMP/cjhq-pages" <<'PY_CHECK'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import sys
+          root = Path(sys.argv[1])
+          all_files = [p for p in root.rglob('*') if p.is_file() and p.suffix in {'.html', '.js'}]
+          old = 'contact-intake-qu3jib66wa-ue.a.run.app'
+          assert not any(old in p.read_text(encoding='utf-8') for p in all_files), 'Expired contact endpoint leaked into build'
+          class ContactForms(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.widgets = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if 'cf-turnstile' in (a.get('class') or '').split():
+                      self.widgets.append(a)
+          n = 0
+          for p in root.rglob('*.html'):
+              parser = ContactForms()
+              parser.feed(p.read_text(encoding='utf-8'))
+              for widget in parser.widgets:
+                  assert widget.get('data-sitekey') == '0x4AAAAAAHApWh0-M4leJQ6h', p
+                  assert widget.get('data-action') == 'contact_submit', p
+                  n += 1
+          assert n > 0, 'Missing contact widget'
+          assert '/api/contact' in (root/'assets/site-core.js').read_text()
+          assert '/api/contact' in (root/'admin.html').read_text(), 'Embedded admin client not rebuilt'
+          (root/'_headers').write_text('https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n', encoding='utf-8')
+          print(f'Verified {n} Turnstile widgets and all contact endpoints')
+          PY_CHECK
+          python3 tools/verify-pages-artifact.py "$RUNNER_TEMP/cjhq-pages"
+      - name: Retain verified preview artifact for rollback
+        if: github.ref_name == 'cloudflare-migration-review'
+        uses: actions/upload-artifact@v4
         with:
+          name: cjhq-public-verified
           path: ${{ runner.temp }}/cjhq-pages
-      # Workaround for https://github.com/actions/deploy-pages/issues/451:
-      # deploy-pages looks the artifact up once, through an API that can lag
-      # the upload, so a same-job deploy can fail right after a successful
-      # upload. Retry only the deploy, never the upload (a second upload
-      # makes the lookup fail on duplicate names). Remove when the upstream
-      # fix (PR #455) ships.
-      - id: deployment
-        uses: actions/deploy-pages@v5
-        continue-on-error: true
-      - name: Wait before deploy retry 1
-        if: steps.deployment.outcome == 'failure'
-        run: sleep 5
-      - id: deployment_retry_1
-        if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v5
-        continue-on-error: true
-      - name: Wait before deploy retry 2
-        if: steps.deployment_retry_1.outcome == 'failure'
-        run: sleep 20
-      - id: deployment_retry_2
-        if: steps.deployment_retry_1.outcome == 'failure'
-        uses: actions/deploy-pages@v5
-        continue-on-error: true
-      - name: Wait before deploy retry 3
-        if: steps.deployment_retry_2.outcome == 'failure'
-        run: sleep 60
-      - id: deployment_retry_3
-        if: steps.deployment_retry_2.outcome == 'failure'
-        uses: actions/deploy-pages@v5
+          include-hidden-files: true
+          retention-days: 1
+      - name: Install pinned official Wrangler outside source checkout
+        run: npm install --prefix "$RUNNER_TEMP/cjhq-wrangler" --no-audit --no-fund wrangler@4.136.3
+      - name: Deploy verified public artifact to existing Cloudflare Pages project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          cd "$RUNNER_TEMP"
+          test ! -e functions
+          "$RUNNER_TEMP/cjhq-wrangler/node_modules/.bin/wrangler" pages deploy "$RUNNER_TEMP/cjhq-pages" --project-name=cjhqwebsite --branch="$GITHUB_REF_NAME" --commit-hash="$GITHUB_SHA"
       # Keeps the committed preview copies current so the fallback above never
       # goes stale. Runs after the deploy, and a lost push race must never fail
       # a publish that already shipped, so this step is deliberately non-fatal.
       # GITHUB_TOKEN pushes never start other workflows, so this cannot loop.
       - name: Commit regenerated previews
+        if: github.ref_name == 'main'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
